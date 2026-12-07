@@ -1,0 +1,8 @@
+# Versions used for the Colab T4 run (see Adapter checkpoint model card).
+torch>=2.14
+transformers>=5.24
+trl>=1.19
+peft>=0.22
+datasets
+numpy
+matplotlib          # Experiments/plots.py only
