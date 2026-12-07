@@ -1,0 +1,38 @@
+{
+  "base_scores": {
+    "easy": {
+      "exact": 0.21,
+      "same_cmd": 0.39
+    },
+    "medium": {
+      "exact": 0.05,
+      "same_cmd": 0.47
+    },
+    "hard": {
+      "exact": 0.0,
+      "same_cmd": 0.53
+    },
+    "ALL": {
+      "exact": 0.087,
+      "same_cmd": 0.463
+    }
+  },
+  "tuned_scores": {
+    "easy": {
+      "exact": 0.21,
+      "same_cmd": 0.51
+    },
+    "medium": {
+      "exact": 0.09,
+      "same_cmd": 0.75
+    },
+    "hard": {
+      "exact": 0.02,
+      "same_cmd": 0.79
+    },
+    "ALL": {
+      "exact": 0.107,
+      "same_cmd": 0.683
+    }
+  }
+}
