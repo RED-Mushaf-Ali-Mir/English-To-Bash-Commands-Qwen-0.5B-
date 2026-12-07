@@ -1,13 +1,14 @@
 # Config.py — every setting for the NL2Bash project lives here.
 # Other files import from this. Change a value here, not in the code.
-
+import os
 from pathlib import Path
 
 # ── Paths ─────────────────────────────────────────────
 ROOT = Path(__file__).resolve().parent          # the folder this file is in
-ADAPTER_DIR    = ROOT / "Adapter" / "lora-nl2bash"   # final trained adapter
-CHECKPOINT_DIR = ROOT / "Adapter" / "checkpoints"    # mid-training snapshots
-RESULTS_DIR    = ROOT / "Experiments" / "results"    # json results for graphs
+OUT_ROOT = Path(os.environ.get("NL2BASH_OUT" , ROOT))
+ADAPTER_DIR    = OUT_ROOT / "Adapter" / "lora-nl2bash"   # final trained adapter
+CHECKPOINT_DIR = OUT_ROOT / "Adapter" / "checkpoints"    # mid-training snapshots
+RESULTS_DIR    = OUT_ROOT / "Experiments" / "results"    # json results for graphs
 
 # ── Model ─────────────────────────────────────────────
 MODEL_NAME = "Qwen/Qwen2.5-0.5B-Instruct"

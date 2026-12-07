@@ -4,7 +4,7 @@ __pycache__/
 .venv/
 venv/
 .ipynb_checkpoints/
-
+Adapter/
 # Trainer checkpoints: ~62 MB each (optimizer + scheduler state), regenerable.
 # The final adapter in Adapter/lora-nl2bash/ IS committed.
 Adapter/checkpoints/
