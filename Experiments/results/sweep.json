@@ -1,0 +1,38 @@
+[
+  {
+    "batch_size": 32,
+    "sec_per_step": 0.73,
+    "samples_s": 43.8,
+    "tokens_s": 2761,
+    "peak_mem_gb": 1.57,
+    "mfu": 0.084,
+    "epoch_min": 15.3
+  },
+  {
+    "batch_size": 64,
+    "sec_per_step": 1.513,
+    "samples_s": 42.3,
+    "tokens_s": 2665,
+    "peak_mem_gb": 2.08,
+    "mfu": 0.081,
+    "epoch_min": 15.9
+  },
+  {
+    "batch_size": 128,
+    "sec_per_step": 3.174,
+    "samples_s": 40.3,
+    "tokens_s": 2540,
+    "peak_mem_gb": 3.09,
+    "mfu": 0.077,
+    "epoch_min": 16.7
+  },
+  {
+    "batch_size": 256,
+    "sec_per_step": 6.885,
+    "samples_s": 37.2,
+    "tokens_s": 2342,
+    "peak_mem_gb": 5.11,
+    "mfu": 0.071,
+    "epoch_min": 18.1
+  }
+]
