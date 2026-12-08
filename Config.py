@@ -21,20 +21,20 @@ TOKEN_CUTOFF = 88           # keep rows where nl + bash <= 88 tokens (p99)
                             # MAX_LEN = TOKEN_CUTOFF + template overhead (measured in data.py)
 
 # ── LoRA ──────────────────────────────────────────────
-LORA_R = 16                 # bottleneck width (rank) of A and B
-LORA_ALPHA = 32             # scale = LORA_ALPHA / LORA_R = 2
+LORA_R = 32                 # bottleneck width (rank) of A and B
+LORA_ALPHA = 96             # scale = LORA_ALPHA / LORA_R = 2
 LORA_DROPOUT = 0.05         # drop 5% of adapter inputs during training
 LORA_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj",
                 "gate_proj", "up_proj", "down_proj"]
 
 # ── Training ──────────────────────────────────────────
-BATCH_SIZE = 32             # fastest in our sweep
+BATCH_SIZE = 64             # fastest in our sweep
 LEARNING_RATE = 2e-4        # typical for LoRA
 LR_SCHEDULER = "cosine"     # decays smoothly to ~0
 WARMUP = 0.03               # float < 1 = fraction of steps (transformers v5)
-EPOCHS = 1
+EPOCHS = 2
 LOGGING_STEPS = 25
-SAVE_STEPS = 300            # checkpoint every 300 steps
+#SAVE_STEPS = 300            # checkpoint every 300 steps -- Now save at eval stage 
 SAVE_LIMIT = 2              # keep only the 2 newest checkpoints
 FP16 = True                 # T4 has fast fp16, weak bf16
 
@@ -47,3 +47,9 @@ SKIP_STEPS = 10             # ignore first steps (one-time setup cost)
 SWEEP_BATCH_SIZES = [32, 64, 128, 256]
 SWEEP_STEPS = 40
 T4_PEAK_FLOPS = 65e12       # NVIDIA spec, fp16 tensor cores (approx)
+
+# Validation set addition
+VAL_FRAC = 0.05
+SEED = 42
+EVAL_STEPS = 315
+LENGTH_EDGES = [0, 5, 10, 15, 20, 30, 89]
