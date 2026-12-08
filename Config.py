@@ -22,7 +22,7 @@ TOKEN_CUTOFF = 88           # keep rows where nl + bash <= 88 tokens (p99)
 
 # ── LoRA ──────────────────────────────────────────────
 LORA_R = 32                 # bottleneck width (rank) of A and B
-LORA_ALPHA = 96             # scale = LORA_ALPHA / LORA_R = 2
+LORA_ALPHA = 96             # scale = LORA_ALPHA / LORA_R = 3
 LORA_DROPOUT = 0.05         # drop 5% of adapter inputs during training
 LORA_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj",
                 "gate_proj", "up_proj", "down_proj"]

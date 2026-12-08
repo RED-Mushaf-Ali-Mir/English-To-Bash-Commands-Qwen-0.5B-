@@ -1,0 +1,16 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:01<06:46,  1.41s/it]Loading weights:  89%|████████▊ | 257/290 [00:01<00:00, 235.28it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 181.04it/s]
+/usr/local/lib/python3.13/dist-packages/peft/import_utils.py:195: UserWarning: Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported. torchao support in PEFT is disabled; if you want to use a torchao-quantized model with PEFT, please upgrade torchao.
+  warnings.warn(
+BEFORE (adapter off)
+  easy    exact  21.0%   same-cmd  39.0%
+  medium  exact   5.0%   same-cmd  47.0%
+  hard    exact   0.0%   same-cmd  53.0%
+  ALL     exact   8.7%   same-cmd  46.3%
+AFTER (adapter on)
+  easy    exact  22.0%   same-cmd  50.0%
+  medium  exact  10.0%   same-cmd  72.0%
+  hard    exact   3.0%   same-cmd  71.0%
+  ALL     exact  11.7%   same-cmd  64.3%
+
+exact: fixed 23, broken 14 | tuned inference 21.0s

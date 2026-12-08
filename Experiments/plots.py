@@ -49,10 +49,16 @@ def save(fig, name):
 def plot_training(stats):
     """Loss curve, and wall time per step (shows the one-time first-step cost)."""
     logs = [e for e in stats["logs"] if "loss" in e]
+    evals = [e for e in stats["logs"] if "eval_loss" in e]
     if logs:
         fig, ax = plt.subplots(figsize=(7, 4))
-        ax.plot([e["step"] for e in logs], [e["loss"] for e in logs], color=BLUE, lw=2)
-        ax.set_title("Training loss (LoRA SFT, 1 epoch)")
+        ax.plot([e["step"] for e in logs], [e["loss"] for e in logs], color=BLUE, lw=2,
+                label="train")
+        if evals:                           # validation loss, if the run had a val split
+            ax.plot([e["step"] for e in evals], [e["eval_loss"] for e in evals], color=ORANGE,
+                    lw=2, marker="o", label="validation")
+            ax.legend(loc="upper right")
+        ax.set_title("Training loss (LoRA SFT)")
         ax.set_xlabel("optimizer step")
         ax.set_ylabel("cross-entropy loss")
         save(fig, "loss_curve.png")
