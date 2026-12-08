@@ -25,6 +25,7 @@ def main(resume):
         output_dir=str(CHECKPOINT_DIR),
         num_train_epochs=EPOCHS,
         per_device_train_batch_size=BATCH_SIZE,
+        per_device_eval_batch_size = BATCH_SIZE,
         learning_rate=LEARNING_RATE,
         lr_scheduler_type=LR_SCHEDULER,
         warmup_steps=WARMUP,
