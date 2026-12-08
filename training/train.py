@@ -6,7 +6,7 @@ import argparse, json
 import torch
 from trl import SFTConfig, SFTTrainer
 
-from Config import (ADAPTER_DIR, CHECKPOINT_DIR, RESULTS_DIR, BATCH_SIZE, LEARNING_RATE,
+from Config import (ADAPTER_DIR, CHECKPOINT_DIR, RESULTS_DIR, BATCH_SIZE, LEARNING_RATE,EVAL_STEPS,
                     LR_SCHEDULER, WARMUP, EPOCHS, LOGGING_STEPS, SAVE_STEPS, SAVE_LIMIT, FP16)
 from dataset.data import load_splits, build_train_set
 from Model.model import load_tokenizer, load_base, add_lora, base_param_count
@@ -16,7 +16,7 @@ from training.sysstats import SysStats, summarize
 def main(resume):
     tok = load_tokenizer()
     train, _ = load_splits()
-    train_pc, max_len, avg_tokens = build_train_set(tok, train)
+    train_pc,val_pc, max_len, avg_tokens = build_train_set(tok, train)
 
     model = add_lora(load_base())
     model.print_trainable_parameters()
@@ -30,9 +30,14 @@ def main(resume):
         warmup_steps=WARMUP,
         max_length=max_len,
         fp16=FP16,
+        eval_strategy="steps",
+        eval_steps=EVAL_STEPS,
         logging_steps=LOGGING_STEPS,
         save_strategy="steps",
-        save_steps=SAVE_STEPS,
+        save_steps=EVAL_STEPS,
+        load_best_model_at_end=True,
+        metric_for_best_model="eval_loss",
+        greater_is_better=False,
         save_total_limit=SAVE_LIMIT,
         report_to="none",
     )
@@ -40,7 +45,7 @@ def main(resume):
 
     tok.padding_side = "right"              # right padding for training
     stats = SysStats()
-    trainer = SFTTrainer(model=model, args=cfg, train_dataset=train_pc,
+    trainer = SFTTrainer(model=model, args=cfg, train_dataset=train_pc,eval_dataset=val_pc,
                          processing_class=tok, callbacks=[stats])
     torch.cuda.reset_peak_memory_stats()
     trainer.train(resume_from_checkpoint=resume)

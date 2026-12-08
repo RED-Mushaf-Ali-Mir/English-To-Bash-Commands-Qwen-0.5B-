@@ -1,8 +1,7 @@
 # dataset/data.py — load NL2Bash, filter long rows, format for SFT.
 import numpy as np
 from datasets import load_dataset
-from Config import DATASET_NAME, SYSTEM_PROMPT, TOKEN_CUTOFF
-
+from Config import DATASET_NAME, SYSTEM_PROMPT, TOKEN_CUTOFF, VAL_FRAC, SEED, LENGTH_EDGES
 
 def load_splits():
     """Return (train, test). Each config has one split, both named 'train'."""
@@ -34,15 +33,37 @@ def to_prompt_completion(row):
     }
 
 
+def stratified_split(bucket_ids, val_frac, seed):
+    """Pick val_frac of rows from EACH bucket, so val has the same length mix as train."""
+    rng = np.random.default_rng(seed)
+    val = []
+    for b in np.unique(bucket_ids):
+        idx = np.where(bucket_ids == b)[0]
+        n_val = max(1, round(len(idx) * val_frac))
+        val.extend(rng.choice(idx, size=n_val, replace=False))
+    val = np.sort(np.array(val))
+    is_train = np.ones(len(bucket_ids), dtype=bool)
+    is_train[val] = False
+    return np.where(is_train)[0], val
+
+
 def build_train_set(tok, train):
-    """Filter rows over TOKEN_CUTOFF, format them. Returns (train_pc, max_len, avg_tokens)."""
-    total = token_lengths(tok, train["nl"]) + token_lengths(tok, train["bash"])
+    """Filter, split train/val by length bucket, format. Returns (train_pc, val_pc, max_len, avg_tokens)."""
+    nl = token_lengths(tok, train["nl"])
+    bash = token_lengths(tok, train["bash"])
+    total = nl + bash
     keep = np.where(total <= TOKEN_CUTOFF)[0]
+    kept = train.select(keep)
+
+    buckets = np.digitize(bash[keep], LENGTH_EDGES) - 1
+    tr_idx, va_idx = stratified_split(buckets, VAL_FRAC, SEED)
+
     overhead = template_overhead(tok, train[0])
     max_len = TOKEN_CUTOFF + overhead
-    avg_tokens = float(total[keep].mean() + overhead)
+    avg_tokens = float(total[keep][tr_idx].mean() + overhead)
 
-    print(f"[data] kept {len(keep)}/{len(train)} rows | overhead {overhead} | MAX_LEN {max_len}")
-
-    train_pc = train.select(keep).map(to_prompt_completion, remove_columns=["nl", "bash"])
-    return train_pc, max_len, avg_tokens
+    train_pc = kept.select(tr_idx).map(to_prompt_completion, remove_columns=["nl", "bash"])
+    val_pc = kept.select(va_idx).map(to_prompt_completion, remove_columns=["nl", "bash"])
+    print(f"[data] kept {len(keep)}/{len(train)} | train {len(train_pc)} | val {len(val_pc)} "
+          f"| overhead {overhead} | MAX_LEN {max_len}")
+    return train_pc, val_pc, max_len, avg_tokens

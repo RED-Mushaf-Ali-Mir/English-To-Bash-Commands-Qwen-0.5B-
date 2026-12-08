@@ -16,7 +16,7 @@ def main():
     tok = load_tokenizer()
     tok.padding_side = "right"
     train, _ = load_splits()
-    train_pc, max_len, avg_tokens = build_train_set(tok, train)
+    train_pc,_,max_len, avg_tokens = build_train_set(tok, train)
     model = add_lora(load_base())
     n_params = base_param_count(model)
 
