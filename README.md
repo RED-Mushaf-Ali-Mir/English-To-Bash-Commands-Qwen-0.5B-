@@ -4,6 +4,10 @@ Fine-tunes `Qwen/Qwen2.5-0.5B-Instruct` with LoRA on the [NL2Bash](https://huggi
 
 The full lab notebook (every decision and number, in order) is [progress.md](progress.md).
 
+## Status
+
+This project is preparing an ICIT 2027 paper on low-cost LoRA fine-tuning for natural-language-to-bash translation. Current work is setting up execution-based evaluation with InterCode-ALFA (`icalfa`).
+
 ## Project layout
 
 ```
@@ -55,7 +59,15 @@ On Colab: `export NL2BASH_OUT=/content/drive/MyDrive/nl2bash-out` so outputs sur
 | `Experiments/runs/run2_.../eval.log` | Console output of the run 2 evaluation |
 | `Experiments/runs/<run>/plots/` | Loss curve, step time, before/after charts |
 
-## Results summary
+## Results so far (surface metrics, 300 test questions)
+
+| Model | Exact match | Same command |
+|---|---|---|
+| Base Qwen2.5-0.5B-Instruct | 8.7% | 46.3% |
+| Run 1 (LoRA r16, 1 epoch, bs32) | 10.7% | 68.3% |
+| Run 2 (LoRA r32, 2 epochs, bs64) | 11.7% | 64.3% |
+
+Surface metrics under-count correct commands (a valid alternative command scores as wrong), so an execution-based evaluator is being added.
 
 Greedy decoding on the 300-question test split (100 easy / 100 medium / 100 hard), two reference commands per question. "Same cmd" = the first command name matches a reference.
 
@@ -70,6 +82,13 @@ Greedy decoding on the 300-question test split (100 easy / 100 medium / 100 hard
 | Inference, 300 Qs | 15.2 s | 19.9 s | 21.0 s |
 
 **Run 2 is not clearly better than run 1.** 4x the trainable parameters, a higher LoRA scale and a second epoch moved exact match +1 point (0.6 SE) and same-cmd −4 points (1.5 SE). Capacity and epochs are probably not the bottleneck.
+
+## Evaluation plan
+
+- **Execution-based evaluation** with InterCode-ALFA (`icalfa`): run predicted and reference commands in sandboxed environments instead of comparing strings.
+- **Functional-equivalence heuristic** from Westenfelder et al. (NAACL 2025) to decide whether a predicted command is equivalent to the reference.
+- **Replacement judge:** the heuristic's original GPT-4-0613 judge was retired by OpenAI on 2026-10-23, so a replacement judge is needed.
+- **Judge validation first:** the replacement will be validated on the authors' 600 equivalent/non-equivalent command pairs before it is used on this project's results.
 
 ## Run 1 — LoRA SFT, r=16, 1 epoch
 
@@ -169,3 +188,7 @@ MFU = 4 x N x tokens/s / 65 TFLOPS (T4 fp16 peak). 4N per token assumes LoRA bac
 - **Stage 2:** DPO with safe vs destructive command pairs.
 - **Stage 3:** GRPO with an execution-based reward.
 - **Stage 4:** profiler breakdown, length-grouped batching.
+
+## Citation of prior work
+
+Westenfelder et al., "LLM-Supported Natural Language to Bash Translation", NAACL 2025. https://aclanthology.org/2025.naacl-long.555/
