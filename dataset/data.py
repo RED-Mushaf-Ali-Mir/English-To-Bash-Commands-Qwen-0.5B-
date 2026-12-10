@@ -6,7 +6,7 @@ from Config import DATASET_NAME, SYSTEM_PROMPT, TOKEN_CUTOFF, VAL_FRAC, SEED, LE
 def load_splits():
     """Return (train, test). Each config has one split, both named 'train'."""
     train = load_dataset(DATASET_NAME, "train", split="train")   # 40,639 rows: nl, bash
-    test  = load_dataset(DATASET_NAME, "test",  split="train")   # 300 rows: + bash2, difficulty
+    test  = load_dataset(DATASET_NAME, "test",  split="train")   # 300 rows: + bash2 (+ difficulty in liontech only?)
     return train, test
 
 
@@ -52,6 +52,7 @@ def build_train_set(tok, train):
     nl = token_lengths(tok, train["nl"])
     bash = token_lengths(tok, train["bash"])
     total = nl + bash
+    print(f"[data] nl+bash tokens: p99 = {np.percentile(total, 99):.0f} (cutoff {TOKEN_CUTOFF})")
     keep = np.where(total <= TOKEN_CUTOFF)[0]
     kept = train.select(keep)
 

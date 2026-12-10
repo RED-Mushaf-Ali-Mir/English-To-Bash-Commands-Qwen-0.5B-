@@ -44,7 +44,7 @@ def score(preds, rows):
         p = norm(first_line(p))
         refs = [norm(r["bash"]), norm(r["bash2"])]
         same = bool(p) and p.split()[0] in [x.split()[0] for x in refs if x]
-        results.append((r["difficulty"], p in refs, same))
+        results.append((r.get("difficulty"), p in refs, same))   # westenfelder test may have no difficulty
     return results
 
 
@@ -54,6 +54,8 @@ def report(results, title):
     out = {}
     for d, name in [(0, "easy"), (1, "medium"), (2, "hard"), (None, "ALL")]:
         sub = [x for x in results if d is None or x[0] == d]
+        if not sub:
+            continue                        # no difficulty labels: report ALL only
         ex = sum(x[1] for x in sub) / len(sub)
         sc = sum(x[2] for x in sub) / len(sub)
         out[name] = {"exact": ex, "same_cmd": sc}
