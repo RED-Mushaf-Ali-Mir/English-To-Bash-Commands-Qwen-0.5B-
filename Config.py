@@ -40,8 +40,7 @@ TOKEN_CUTOFF = 88           # keep rows where nl + bash <= 88 tokens (p99)
 LORA_R = _env("LORA_R", 16, int)                 # [env] bottleneck width (rank) of A and B
 LORA_ALPHA = _env("LORA_ALPHA", 32, int)         # [env] scale = LORA_ALPHA / LORA_R = 2
 LORA_DROPOUT = _env("LORA_DROPOUT", 0.05, float) # [env] drop 5% of adapter inputs during training
-LORA_TARGETS = _env("LORA_TARGETS", "q_proj,k_proj,v_proj,o_proj,gate_proj",
-                    lambda v: v.split(","))      # [env] comma list; add up_proj,down_proj for all 7
+LORA_TARGETS = _env("LORA_TARGETS", "q_proj,k_proj,v_proj,o_proj,gate_proj").split(",")  # [env] comma list; add up_proj,down_proj for all 7
 
 # ── Training ──────────────────────────────────────────
 BATCH_SIZE = _env("BATCH_SIZE", 32, int)              # [env] run-1 recipe
